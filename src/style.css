@@ -104,3 +104,9 @@ button:hover {
     color: #666;
     font-size: 14px;
 }
+
+.empty-list {
+    text-align: center;
+    color: #999;
+    padding: 20px;
+}
