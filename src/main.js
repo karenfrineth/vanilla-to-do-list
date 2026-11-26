@@ -1,19 +1,18 @@
 import './style.css';
 import { filters, taskStats } from './domain/tasks.js';
 
+import { createTaskRepository } from './storage/taskRepository.js';
+
+const repository = createTaskRepository(() => window.localStorage);
 let tasks = [];
 let taskId = 1;
 let currentFilter = 'all';
 
 
 window.onload = function() {
-    let savedTasks = localStorage.getItem('tasks');
+    tasks = repository.load();
+    taskId = Math.max(0, ...tasks.map(task => task.id)) + 1;
 
-    if (savedTasks) {
-        tasks = JSON.parse(savedTasks);
-        taskId = tasks.length > 0 ? Math.max(...tasks.map(t => t.id)) + 1 : 1;
-    }
-    
     document.getElementById('addBtn').onclick = addTask;
     
     let filterButtons = document.querySelectorAll('.filter-btn');
@@ -51,7 +50,7 @@ function addTask() {
     };
     
     tasks.push(newTask);
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    repository.save(tasks);
     
     input.value = '';
     
@@ -111,7 +110,7 @@ function toggleTask(id) {
         }
     }
     
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    repository.save(tasks);
     
     renderTasks();
     updateStats();
@@ -125,7 +124,7 @@ function deleteTask(id) {
         }
     }
     tasks = newTasks;
-    localStorage.setItem('tasks', JSON.stringify(tasks));
+    repository.save(tasks);
     
     renderTasks();
     updateStats();
