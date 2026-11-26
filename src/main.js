@@ -1,4 +1,5 @@
-import './style.css'
+import './style.css';
+import { filters, taskStats } from './domain/tasks.js';
 
 let tasks = [];
 let taskId = 1;
@@ -63,17 +64,7 @@ function renderTasks() {
     let taskList = document.getElementById('taskList');
     taskList.innerHTML = ''; 
 
-    let filteredTasks = tasks;
-    if (currentFilter == 'active') {
-        filteredTasks = tasks.filter(function(task) {
-            return !task.completed;
-        });
-    } else if (currentFilter == 'completed') {
-        filteredTasks = tasks.filter(function(task) {
-            return task.completed;
-        });
-    }
-    
+    const filteredTasks = tasks.filter(filters[currentFilter]);
 
     for (let i = 0; i < filteredTasks.length; i++) {
         let task = filteredTasks[i];
@@ -160,18 +151,7 @@ function filterTasks(filter) {
 }
 
 function updateStats() {
-    let total = tasks.length;
-    let completed = 0;
-    let active = 0;
-    
-    for (let i = 0; i < tasks.length; i++) {
-        if (tasks[i].completed) {
-            completed++;
-        } else {
-            active++;
-        }
-    }
-    
+    const { total, completed, active } = taskStats(tasks);
     let statsDiv = document.getElementById('stats');
     statsDiv.innerHTML = 'Total: ' + total + ' | Completadas: ' + completed + ' | Activas: ' + active;
 }
